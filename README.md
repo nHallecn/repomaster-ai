@@ -7,7 +7,7 @@ A local, read-only GitHub codebase study tool. Understand your projects, then pr
 Requires Node.js 22+. No npm dependencies or install step.
 
 ```sh
-npm start
+npm start 
 ```
 
 Open http://127.0.0.1:3030. Choose **Explore offline demo** or paste a GitHub repository URL. Internet access is required for real GitHub imports.

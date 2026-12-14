@@ -1,1 +1,13 @@
-{"name":"repomaster-ai","version":"0.1.0","private":true,"type":"module","scripts":{"start":"node --env-file-if-exists=.env server.mjs","test":"node --test"},"engines":{"node":">=22"}}
+{
+  "name": "repomaster-ai",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "npm start",
+    "build": "node --check public/app.js && node --check api/workspace.js && node --check lib/workspace.mjs && node --check core.mjs && node --check lib/intelligence.mjs",
+    "test": "node --test"
+  },
+  "engines": {"node": "22.x"}
+}

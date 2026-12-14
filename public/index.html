@@ -1,1 +1,74 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RepoMaster AI — Learn your codebase</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head><body><header><a href="/" class="brand">RM<span> / </span>RepoMaster AI</a><span class="tag">LOCAL WORKSPACE · V0.1</span></header><main><section class="hero"><p class="eyebrow">YOUR CODE. YOUR UNDERSTANDING.</p><h1>Own the explanation,<br>not just the repository.</h1><p>Turn your GitHub projects into a personal software engineering curriculum.</p><form id="import-form"><label for="repo">GitHub repository</label><div class="inline"><input id="repo" placeholder="https://github.com/owner/project" required><button id="import" type="submit">Analyze repository</button></div></form><button id="demo" class="secondary">Explore offline demo</button><p id="status" role="status" aria-live="polite">Read-only import. Source code stays in this local process unless you explicitly enable an AI request.</p></section><section id="workspace" hidden><div class="project-head"><div><p class="eyebrow">PROJECT WORKSPACE</p><h2 id="name"></h2><p id="coverage"></p></div><span class="tag" id="ai-status"></span></div><nav aria-label="Study modes"><button data-tab="overview" class="active">Overview</button><button data-tab="code">Code explorer</button><button data-tab="practice">Practice</button><button data-tab="tutor">AI tutor</button></nav><section id="overview" class="panel"><h3>Technology map</h3><p class="muted">Dependency evidence is not proof of actual usage. Verify each claim in the code.</p><div id="stack" class="cards"></div><h3>Entry scripts</h3><div id="scripts"></div><h3>Module signals</h3><div id="modules"></div></section><section id="code" class="panel" hidden><h3>Source walkthrough</h3><label for="file">Imported file</label><select id="file"></select><p id="file-info" class="muted"></p><pre id="source"></pre><button id="explain-file">Explain this file with AI</button></section><section id="practice" class="panel" hidden><h3>Technical interview practice</h3><p id="question-count" class="eyebrow"></p><h4 id="practice-question"></h4><p id="practice-evidence" class="muted"></p><label for="answer">Explain in your own words</label><textarea id="answer" rows="7" placeholder="What it does, how it works, why it was designed this way, and what could fail…"></textarea><div class="inline"><button id="show-criteria" class="secondary">Show study criteria</button><button id="grade">Get AI feedback</button><button id="next" class="secondary">Next question</button></div><p id="criteria" hidden></p></section><section id="tutor" class="panel" hidden><h3>Your technical tutor</h3><label for="mode">Mode</label><select id="mode"><option value="architecture">Architecture and interview pitch</option><option value="walkthrough">File walkthrough</option><option value="lesson">Concept lesson</option><option value="interview">Mock interview</option><option value="debug">Debugging challenge</option><option value="ask">Ask anything</option><option value="feedback">Evaluate my answer</option></select><label for="question">Question or learning goal (optional)</label><textarea id="question" rows="3" placeholder="Why did we choose this database? How does authentication work?"></textarea><p id="focus" class="muted"></p><label class="consent"><input id="consent" type="checkbox"> I authorize this request to send the imported source sample and my question/answer to OpenAI. I have reviewed the code for secrets and have permission to share it. Automated redaction is incomplete.</label><button id="ask">Start tutoring</button><p id="tutor-status" role="status"></p><pre id="output" class="output" aria-live="polite"></pre></section></section></main><footer>RepoMaster AI · A learning tool, not a code execution environment.</footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn the architecture and source of your GitHub projects, practice interviews, and build real engineering mastery.">
+<title>RepoMaster AI — Your code, understood.</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/logo.svg" width="34" height="34" alt=""><span>RepoMaster<span class="brand-ai"> AI</span></span></a>
+  <div class="top-actions"><span class="connection" id="connection">Checking workspace…</span><button id="lock" class="quiet" hidden>Lock workspace</button></div>
+</header>
+<main>
+<section class="welcome" id="welcome">
+  <div class="intro"><span class="kicker">YOUR PROJECTS, UNDERSTOOD</span><h1>Build it.<br>Understand it.<br><em>Explain it.</em></h1><p>Learn how your actual code works, trace its architecture, and prepare to defend your technical choices in an interview.</p></div>
+  <section class="import-card" aria-labelledby="start-title"><h2 id="start-title">Start learning</h2><p class="muted">Open a repository or explore the example project.</p>
+    <form id="login-form" hidden><label for="password">Workspace password</label><div class="inline"><input type="password" id="password" autocomplete="current-password" placeholder="Owner access password" required maxlength="512"><button type="submit">Unlock</button></div><p class="hint">Protects private code and paid AI requests. Never enter a GitHub token here.</p></form>
+    <form id="import-form" hidden>
+      <label for="repo">GitHub repository</label><input id="repo" placeholder="owner/repository or GitHub URL" maxlength="350" required>
+      <details><summary>Branch and folder options</summary><label for="ref">Branch, tag or commit (optional)</label><input id="ref" placeholder="Default branch" maxlength="180"><label for="scope">Focus on folder or file (optional)</label><input id="scope" placeholder="apps/api" maxlength="240"></details>
+      <button id="import" type="submit" class="wide">Analyze repository <span aria-hidden="true">↗</span></button>
+    </form>
+    <button class="secondary wide" id="demo">Explore demo project</button>
+    <p id="status" role="status" aria-live="polite" class="hint"></p>
+  </section>
+</section>
+<section id="workspace" hidden>
+  <div class="workspace-head"><div><span class="kicker">PROJECT WORKSPACE</span><h2 id="name"></h2><div id="project-meta" class="project-meta"></div><p id="coverage" class="muted"></p></div><button id="new-project" class="secondary">Switch project</button></div>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <nav id="nav">
+        <button data-tab="overview" class="active" aria-current="page"><span>01</span> Overview</button>
+        <button data-tab="architecture"><span>02</span> Architecture</button>
+        <button data-tab="code"><span>03</span> Code explorer</button>
+        <button data-tab="learn"><span>04</span> Guided learning</button>
+        <button data-tab="practice"><span>05</span> Interview practice</button>
+        <button data-tab="tutor"><span>06</span> AI tutor</button>
+      </nav>
+      <div class="sidebar-progress"><div class="between"><span>Study progress</span><strong id="progress-percent">0%</strong></div><progress id="progress-meter" max="100" value="0"></progress><p id="progress-text" class="hint"></p><button id="reset-progress" class="quiet">Reset progress</button></div>
+    </aside>
+    <div class="main-panel">
+      <section id="overview" class="panel">
+        <div class="section-heading"><div><h3>Project overview</h3><p id="description" class="muted"></p></div><button id="architecture-ai" class="secondary">AI architecture brief</button></div>
+        <div id="metrics" class="metrics"></div><h4>Technology map</h4><p class="hint">Dependencies are evidence of declarations, not proof they are used at runtime.</p><div id="stack" class="cards"></div>
+        <h4>Execution and setup</h4><div id="scripts"></div>
+        <h4>Interview pitch framework</h4><div class="callout"><p>Explain the <strong>problem and users</strong>, then the <strong>architecture and request flow</strong>, followed by your <strong>actual contributions, tradeoffs, testing and limitations</strong>. Back each technical claim with source evidence.</p><button id="pitch" class="quiet">Prepare a source-grounded pitch →</button></div>
+      </section>
+      <section id="architecture" class="panel" hidden><h3>Architecture explorer</h3><p class="muted">Static source signals and resolved relative imports. Not a runtime trace or complete dependency graph.</p>
+        <h4>Project layers</h4><div id="layers" class="layer-grid"></div>
+        <h4>Module relationships</h4><div id="edges" class="records"></div>
+        <h4>Detected HTTP endpoints</h4><div id="routes" class="records"></div>
+      </section>
+      <section id="code" class="panel" hidden><h3>Code explorer</h3><p class="muted">Inspect source from the pinned repository revision; search paths, symbols and source text.</p>
+        <div class="code-grid"><div><label for="search">Find in sample</label><input id="search" type="search" placeholder="auth, useState, schema…" maxlength="150"><p id="search-count" class="hint"></p><div id="files" class="file-list"></div></div>
+          <div class="code-detail"><div class="between wrap"><strong id="filename"></strong><a id="github-file" target="_blank" rel="noreferrer" hidden>View on GitHub ↗</a></div><p id="file-info" class="hint"></p><div id="signals" class="chips"></div><div id="source" class="source" tabindex="0" aria-label="Numbered source code"></div><button id="explain-file" class="secondary">Explain selected file with AI</button></div>
+        </div>
+      </section>
+      <section id="learn" class="panel" hidden><h3>Guided learning</h3><p class="muted">Work through the project from setup and frontend to backend, data and testing. Each step points to real source evidence.</p><div id="tour-list" class="tour-list"></div></section>
+      <section id="practice" class="panel" hidden><h3>Technical interview</h3><div class="between"><span id="question-count" class="kicker"></span><span id="question-status" class="muted"></span></div><h4 id="practice-question" class="question"></h4><div id="practice-evidence"></div>
+        <label for="answer">Explain in your own words</label><textarea id="answer" rows="7" maxlength="6000" placeholder="What does this code do, how does it work, why this design, and how would you test it?"></textarea>
+        <div class="inline wrap"><button id="grade">Get AI feedback</button><button id="show-criteria" class="secondary">Study criteria</button><button id="next" class="secondary">Next question →</button></div>
+        <div id="criteria" class="callout" hidden></div><fieldset class="self-review"><legend>Self-assessment</legend><p class="hint">Mark a question practiced or independently explained. This is self-reported progress, not a certified skill score.</p><div class="inline wrap"><button id="mark-practiced" class="secondary">Practiced</button><button id="mark-confident" class="secondary">Explained independently</button></div></fieldset>
+      </section>
+      <section id="tutor" class="panel" hidden><h3>AI tutor</h3><p class="muted" id="ai-note"></p><div class="form-grid"><div><label for="mode">Study mode</label><select id="mode"><option value="architecture">Architecture &amp; pitch</option><option value="walkthrough">File walkthrough</option><option value="lesson">Concept lesson</option><option value="interview">Mock interview</option><option value="debug">Debugging exercise</option><option value="ask">Ask a question</option><option value="feedback">Evaluate my answer</option></select></div><div><label for="level">Explanation level</label><select id="level"><option value="Intermediate">Intermediate</option><option value="Foundational">Foundational</option><option value="Advanced">Advanced</option></select></div></div>
+        <label for="question">Question or learning objective</label><textarea id="question" rows="4" maxlength="2700" placeholder="Trace the login request end-to-end and explain its failure cases."></textarea>
+        <p id="focus" class="hint"></p><button id="preview" class="secondary">Review suggested evidence</button><div id="context" hidden><h4>Evidence review</h4><p class="hint">Select the exact excerpts you authorize for this request. Review source for secrets first; automated redaction cannot guarantee this. Your question, answer, project name, ref, and description are also sent.</p><div id="context-list"></div><label class="consent"><input type="checkbox" id="consent"> I have reviewed the selected excerpts, have permission to share them, and consent to sending them to OpenAI for this request.</label><button id="ask">Generate explanation</button></div><p id="tutor-status" class="hint" role="status" aria-live="polite"></p><div id="output-wrap" hidden><div class="between"><h4>Explanation</h4><button id="copy-output" class="quiet">Copy</button></div><div id="output" class="output" aria-live="polite"></div><p class="hint">AI output may be incorrect. Check each file and line against the pinned revision.</p></div>
+      </section>
+    </div>
+  </div>
+</section>
+</main>
+<footer>RepoMaster AI · Read-only code study · Source is never executed. <a href="https://github.com/nHallecn/repomaster-ai" rel="noreferrer" target="_blank">GitHub ↗</a></footer>
+</body>
+</html>

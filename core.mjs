@@ -33,6 +33,9 @@ export async function importRepo(value,{fetcher=fetch,token=process.env.GITHUB_T
     const results=await Promise.allSettled(chunk.map(async f=>{const blob=await get(`${base}/git/blobs/${encodeURIComponent(f.sha)}`); if(blob.encoding!=='base64') throw Error('Unexpected encoding');const text=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.from(blob.content,'base64'));if(/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(text))throw Error('Non-text source');return {path:f.path,content:sanitize(text)};}));
     for(const r of results){if(r.status==='rejected'){failures++;if(r.reason?.rateLimited)stopped=true;continue;} if(r.value.content.length>remaining||r.value.content.length>MAX_FILE_BYTES)continue; files.push(r.value);remaining-=r.value.content.length;}
   }
+  if(scope && files.length && !files.some(file => file.path === scope || file.path.startsWith(scope + '/'))) {
+    throw Error('No readable source files were imported from the requested focus path. Check access and GitHub rate limits.');
+  }
   if(!files.length)throw Error('No readable source files were imported. Check access and GitHub rate limits.');
   return {name:`${owner}/${repo}`,description:info.description||'',branch:ref||info.default_branch,scope,sha,private:!!info.private,total:tree.tree.filter(f=>f.type==='blob').length,eligible:candidates.length,truncated:!!tree.truncated,failures,stopped:stopped||signal.aborted,files};
 }
